@@ -7,10 +7,18 @@ context:
   name: "gz-msgs"
   cxx_name: "libgz-msgs"
   python_name: "gz-msgs-python"
+  python_min: "3.12"
+  python_max: "3.13"
   protobuf_version: "6.33.5"
   protobuf_major_version: "6"
   next_protobuf_major_version: "7"
-  build_number: 1
+
+  # osx-arm64
+  libabseil_version: ">=20260107.0,<20260108.0a0"
+  tinyxml2_version: ">=11.0.0,<11.1.0a0"
+
+
+  build_number: 0
 
 recipe:
   name: ${{ name }}
@@ -37,39 +45,39 @@ outputs:
     requirements:
       ignore_run_exports:
         by_name:
-          - python
-          - python_abi
+          - python >=${{ python_min }},<${{ python_max }}
+          #- python_abi
       build:
         - ${{ compiler('cxx') }}
         - ${{ compiler('c') }}
-        - ${{ stdlib('c') }}
+        #- ${{ stdlib('c') }}
         - ninja
         - cmake
         - pkg-config
-        - python ${{ python_min }}.*
+        - python >=${{ python_min }},<${{ python_max }}
         # Cross-compiling dependencies
         - if: build_platform != target_platform
           then:
             - libgz-cmake
             - libgz-math
             - libgz-tools
-            - tinyxml2
-            - libabseil
-            - libprotobuf
+            - tinyxml2 ${{ tinyxml2_version }}
+            - libabseil ${{ libabseil_version }}
+            - libprotobuf ${{ protobuf_version }}.*
       host:
-        - python ${{ python_min }}.*
+        - python >=${{ python_min }},<${{ python_max }}
         - libgz-cmake
         - libgz-utils
         - libgz-math
         - libgz-tools
-        - tinyxml2
-        - libabseil
-        - libprotobuf
+        - tinyxml2 ${{ tinyxml2_version }}
+        - libabseil ${{ libabseil_version }}
+        - libprotobuf ${{ protobuf_version }}.*
         - if: win
           then:
             - dlfcn-win32
       run:
-        - python
+        - python >=${{ python_min }}
       run_exports:
         - ${{ pin_subpackage(cxx_name, upper_bound='x') }}
 
@@ -99,26 +107,26 @@ outputs:
       build:
         - ${{ compiler('cxx') }}
         - ${{ compiler('c') }}
-        - ${{ stdlib('c') }}
+        #- ${{ stdlib('c') }}
         - ninja
         - cmake
         - pkg-config
-        - python
+        - python >=${{ python_min }},<${{ python_max }}
         # Cross-compiling dependencies
         - if: build_platform != target_platform
           then:
             - libgz-math
             - libgz-tools
-            - tinyxml2
-            - libabseil
-            - libprotobuf
+            - tinyxml2 ${{ tinyxml2_version }}
+            - libabseil ${{ libabseil_version }}
+            - libprotobuf ${{ protobuf_version }}.*
       host:
         - libgz-math
         - libgz-tools
-        - tinyxml2
-        - libabseil
-        - libprotobuf
-        - python ${{ python_min }}.*
+        - tinyxml2 ${{ tinyxml2_version }}
+        - libabseil ${{ libabseil_version }}
+        - libprotobuf ${{ protobuf_version }}.*
+        - python >=${{ python_min }},<${{ python_max }}
         - protobuf ${{ protobuf_version }}.*
         - pytest
         - if: win
@@ -140,8 +148,8 @@ outputs:
     requirements:
       host:
         # Manually ensure that libabseil and libprotobuf end up in the hash
-        - libabseil
-        - libprotobuf
+        - libabseil ${{ libabseil_version }}
+        - libprotobuf ${{ protobuf_version }}.*
       run:
         - ${{ pin_subpackage(cxx_name, exact=true) }}
         - ${{ pin_subpackage(python_name, upper_bound='x.x.x') }}
