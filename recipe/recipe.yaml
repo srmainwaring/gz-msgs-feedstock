@@ -8,7 +8,7 @@ context:
   cxx_name: "libgz-msgs"
   python_name: "gz-msgs-python"
   next_protobuf_major_version: "7"
-  build_number: 0
+  build_number: 1
 
 recipe:
   name: ${{ name }}
@@ -22,7 +22,7 @@ source:
 
 build:
   number: ${{ build_number }}
-  string: "protobuf${{ protobuf | replace('.', '') }}_abseil${{ libabseil | replace('.', '') }}_h${{ hash }}"
+  string: "protobuf${{ protobuf | version_to_buildstring }}_abseil${{ libabseil | version_to_buildstring }}_h${{ hash }}_${{ build_number }}"
 
 outputs:
   - package:
